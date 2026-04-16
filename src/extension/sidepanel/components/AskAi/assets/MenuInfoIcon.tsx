@@ -1,0 +1,21 @@
+function MenuInfoIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+    >
+      <circle cx="10" cy="10" r="7.5" stroke="#D9D9DA" strokeWidth="1.5" />
+      <path
+        d="M10 13.3333V10M10 6.66666H10.0083"
+        stroke="#D9D9DA"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export default MenuInfoIcon;

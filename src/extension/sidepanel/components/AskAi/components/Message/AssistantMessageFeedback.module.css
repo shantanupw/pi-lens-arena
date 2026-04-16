@@ -1,0 +1,47 @@
+.thankYou {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: #d9d9da;
+  opacity: 0.6;
+}
+
+.feedbackActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.feedbackButton {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 2px;
+  transition: opacity 0.2s ease;
+}
+
+.feedbackButton:hover {
+  opacity: 0.8;
+}
+
+.feedbackButton:active {
+  opacity: 0.6;
+}
+
+.feedbackButton:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.feedbackButton:disabled:hover {
+  opacity: 1;
+}
+
+.feedbackButton:disabled:active {
+  opacity: 1;
+}

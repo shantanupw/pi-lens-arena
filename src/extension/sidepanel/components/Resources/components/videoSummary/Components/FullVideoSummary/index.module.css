@@ -1,0 +1,298 @@
+/* Markdown container styles */
+.markdownContainer {
+  /* Base styles are applied via className in component */
+}
+
+/* Headings - make them darker/more prominent */
+.markdownContainer :global(h1),
+.markdownContainer :global(h2),
+.markdownContainer :global(h3),
+.markdownContainer :global(h4),
+.markdownContainer :global(h5),
+.markdownContainer :global(h6) {
+  color: #d9d9da;
+  font-weight: bold;
+  margin-top: 0.75em;
+  margin-bottom: 0.5em;
+  line-height: 1.3;
+}
+
+.markdownContainer :global(h1) {
+  font-size: 2em;
+  margin-top: 0;
+}
+
+.markdownContainer :global(h2) {
+  font-size: 1.75em;
+  margin-top: 1em;
+}
+
+.markdownContainer :global(h3) {
+  font-size: 1.5em;
+}
+
+.markdownContainer :global(h4) {
+  font-size: 1.25em;
+}
+
+.markdownContainer :global(h5) {
+  font-size: 1.1em;
+}
+
+.markdownContainer :global(h6) {
+  font-size: 1em;
+}
+
+/* Paragraphs */
+.markdownContainer :global(p) {
+  margin: 0.8em 0;
+  line-height: 1.6;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Lists */
+.markdownContainer :global(ul),
+.markdownContainer :global(ol) {
+  margin: 0.8em 0;
+  padding-left: 2em;
+  line-height: 1.6;
+  list-style-position: outside;
+}
+
+.markdownContainer :global(ul) {
+  list-style-type: disc;
+}
+
+.markdownContainer :global(ol) {
+  list-style-type: decimal;
+}
+
+.markdownContainer :global(li) {
+  margin: 0.4em 0;
+  line-height: 1.6;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  display: list-item;
+}
+
+/* Table wrapper for horizontal scrolling on small screens */
+.tableWrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 1.5em 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.tableWrapper::-webkit-scrollbar {
+  height: 8px;
+}
+
+.tableWrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tableWrapper::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+@media print {
+  .mobileOnlyView,
+  .printButton {
+    display: none !important;
+  }
+
+  .markdownContainer {
+    padding: 0 !important;
+    background-color: #101014 !important;
+    color: #bfbfbf !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Keep dark theme for printing */
+  :global(#root),
+  :global(body),
+  :global(html) {
+    background-color: #101014 !important;
+    color: #bfbfbf !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Ensure headings keep their color */
+  .markdownContainer :global(h1),
+  .markdownContainer :global(h2),
+  .markdownContainer :global(h3),
+  .markdownContainer :global(h4),
+  .markdownContainer :global(h5),
+  .markdownContainer :global(h6) {
+    color: #d9d9da !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+.tableWrapper::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Tables */
+.markdownContainer :global(table) {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0;
+  display: table;
+  min-width: 100%;
+}
+
+.markdownContainer :global(thead) {
+  display: table-header-group;
+}
+
+.markdownContainer :global(tbody) {
+  display: table-row-group;
+}
+
+.markdownContainer :global(tr) {
+  display: table-row;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.markdownContainer :global(tr:last-child) {
+  border-bottom: none;
+}
+
+.markdownContainer :global(th),
+.markdownContainer :global(td) {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 12px;
+  text-align: left;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  display: table-cell;
+}
+
+.markdownContainer :global(th) {
+  background-color: rgba(255, 255, 255, 0.1);
+  font-weight: bold;
+  color: #d9d9da;
+}
+
+.markdownContainer :global(td) {
+  color: #bfbfbf;
+}
+
+/* Code blocks */
+.markdownContainer :global(code) {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: "Courier New", monospace;
+  font-size: 0.9em;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.markdownContainer :global(pre) {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 12px;
+  border-radius: 5px;
+  overflow-x: auto;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  margin: 1em 0;
+}
+
+.markdownContainer :global(pre code) {
+  background-color: transparent;
+  padding: 0;
+  white-space: pre;
+  word-break: normal;
+}
+
+/* Blockquotes */
+.markdownContainer :global(blockquote) {
+  border-left: 3px solid rgba(255, 255, 255, 0.3);
+  padding-left: 1em;
+  margin: 1em 0;
+  padding-top: 0.5em;
+  padding-bottom: 0.5em;
+}
+
+/* Links */
+.markdownContainer :global(a) {
+  color: #8b7bf7;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+/* Horizontal rules */
+.markdownContainer :global(hr) {
+  margin: 1.5em 0;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Strong and emphasis */
+.markdownContainer :global(strong),
+.markdownContainer :global(b) {
+  font-weight: bold;
+}
+
+.printButton {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #8b7bf7;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  white-space: nowrap;
+}
+
+.printButton:hover {
+  background-color: #7b6be7;
+}
+
+@media (min-width: 768px) {
+  .printButton {
+    top: 24px;
+    bottom: auto;
+    right: 24px;
+    left: auto;
+    transform: none;
+  }
+}
+
+.markdownContainer :global(em),
+.markdownContainer :global(i) {
+  font-style: italic;
+}
+
+/* KaTeX math styling */
+.markdownContainer :global(.katex) {
+  font-size: 1em;
+}
+
+.markdownContainer :global(.katex-display) {
+  margin: 1.2em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}

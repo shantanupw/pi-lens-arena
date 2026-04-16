@@ -1,0 +1,45 @@
+.feedbackContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.feedbackText {
+  color: #d9d9da;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.feedbackButtons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.feedbackButton {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+
+.feedbackButton svg {
+  cursor: pointer;
+}
+
+.feedbackButton:hover {
+  opacity: 0.8;
+}
+
+.feedbackButton:active {
+  opacity: 0.6;
+}

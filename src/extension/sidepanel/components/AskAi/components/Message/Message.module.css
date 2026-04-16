@@ -1,0 +1,155 @@
+@keyframes messageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.messageEnter {
+  animation-name: messageEnter;
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+/* Assistant markdown content */
+.assistantMarkdown {
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.assistantMarkdown :global(p) {
+  margin: 0.4em 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.assistantMarkdown :global(p:first-child) {
+  margin-top: 0;
+}
+
+.assistantMarkdown :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+.assistantMarkdown :global(ul),
+.assistantMarkdown :global(ol) {
+  margin: 0.4em 0;
+  padding-left: 1.5em;
+}
+
+.assistantMarkdown :global(ul) {
+  list-style-type: disc;
+}
+
+.assistantMarkdown :global(ol) {
+  list-style-type: decimal;
+}
+
+.assistantMarkdown :global(li) {
+  margin: 0.2em 0;
+  display: list-item;
+}
+
+.assistantMarkdown :global(strong),
+.assistantMarkdown :global(b) {
+  font-weight: bold;
+}
+
+.assistantMarkdown :global(em),
+.assistantMarkdown :global(i) {
+  font-style: italic;
+}
+
+.assistantMarkdown :global(code) {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: "Courier New", monospace;
+  font-size: 0.9em;
+}
+
+.assistantMarkdown :global(pre) {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 8px;
+  border-radius: 5px;
+  overflow-x: auto;
+  margin: 0.5em 0;
+}
+
+.assistantMarkdown :global(pre code) {
+  background-color: transparent;
+  padding: 0;
+}
+
+.assistantMarkdown :global(blockquote) {
+  border-left: 3px solid rgba(255, 255, 255, 0.3);
+  padding-left: 0.75em;
+  margin: 0.5em 0;
+}
+
+/* KaTeX */
+.assistantMarkdown :global(.katex-display) {
+  margin: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* Table wrapper for horizontal scrolling */
+.tableWrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.5em 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.tableWrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tableWrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tableWrapper::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.assistantMarkdown :global(table) {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 100%;
+  font-size: 0.875rem;
+}
+
+.assistantMarkdown :global(tr) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.assistantMarkdown :global(tr:last-child) {
+  border-bottom: none;
+}
+
+.assistantMarkdown :global(th),
+.assistantMarkdown :global(td) {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 6px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.assistantMarkdown :global(th) {
+  background-color: rgba(255, 255, 255, 0.08);
+  font-weight: bold;
+}
+

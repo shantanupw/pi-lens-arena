@@ -1,0 +1,9 @@
+/* Background from Figma: Pi-Lens Ask AI (node 12982:23901) - base + overlay gradient */
+.askAiBackground {
+  background-image: linear-gradient(
+      0deg,
+      rgba(54, 27, 75, 0.3) 4.66%,
+      rgba(9, 86, 161, 0.3) 100%
+    ),
+    linear-gradient(90deg, rgb(9, 9, 11) 0%, rgb(9, 9, 11) 100%);
+}

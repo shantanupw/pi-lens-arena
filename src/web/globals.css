@@ -1,0 +1,246 @@
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("../shared/fonts/Patrick_Hand/PatrickHand-Regular.ttf")
+    format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Toast animation */
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -100%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out;
+}
+
+/* Base styles shared across app & sidepanel */
+@layer base {
+  * {
+    @apply scrollbar-thin !important;
+  }
+
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Hide scrollbar for IE, Edge and Firefox */
+  .no-scrollbar {
+    -ms-overflow-style: none !important; /* IE and Edge */
+    scrollbar-width: none !important; /* Firefox */
+  }
+
+  /* Hide scrollbar but keep scrolling functionality - !important overrides global scrollbar-thin */
+  .scrollbar-hide {
+    -ms-overflow-style: none !important; /* IE and Edge */
+    scrollbar-width: none !important; /* Firefox */
+  }
+}
+
+/* Utility classes shared across app & sidepanel */
+@layer utilities {
+  /* Chrome, Safari and Opera - webkit scrollbar hiding moved here for clarity */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none !important; /* Chrome, Safari and Opera */
+  }
+
+  /* Scrollbar hidden by default, shows on hover - modern minimal style */
+  .scrollbar-hide-hover::-webkit-scrollbar {
+    display: none !important;
+  }
+  .scrollbar-hide-hover:hover::-webkit-scrollbar {
+    display: block !important;
+    height: 4px !important;
+  }
+  .scrollbar-hide-hover:hover::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 4px;
+  }
+  .scrollbar-hide-hover:hover::-webkit-scrollbar-thumb {
+    background: rgba(191, 191, 191, 0.4);
+    border-radius: 4px;
+  }
+  .scrollbar-hide-hover:hover::-webkit-scrollbar-thumb:hover {
+    background: rgba(191, 191, 191, 0.6);
+  }
+  .scrollbar-hide-hover {
+    scrollbar-width: none !important;
+  }
+  .scrollbar-hide-hover:hover {
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(191, 191, 191, 0.4) transparent !important;
+  }
+
+  /* Conic gradient border - scales with container */
+  .conic-gradient-border {
+    position: relative;
+    border-radius: 4px;
+    background: #101014; /* Base background to prevent white */
+  }
+
+  .conic-gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    padding: 2px;
+    background: conic-gradient(
+      from 180deg at 50% 50%,
+      #85e37f -45deg,
+      #005d43 133.27deg,
+      #85e37f 315deg,
+      #005d43 493.27deg
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .conic-gradient-border > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* Keyframes for wave animation */
+@keyframes wave {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.1) translateY(-20px);
+    opacity: 0.8;
+  }
+}
+
+/* Keyframes for fade in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Shimmer animation for skeleton loaders */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Staggered pulse for PDF skeleton pages */
+@keyframes shimmer-page {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-shimmer-page {
+  animation: shimmer-page 1.8s ease-in-out infinite;
+  animation-fill-mode: backwards; /* Apply first keyframe during delay - no flash */
+}
+
+/* MathRenderer tables - ensure proper table layout for question content */
+.math-renderer table {
+  display: table;
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.5em 0;
+}
+
+.math-renderer tbody {
+  display: table-row-group;
+}
+
+.math-renderer tr {
+  display: table-row;
+}
+
+.math-renderer td,
+.math-renderer th {
+  display: table-cell;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.5em 0.75em;
+  vertical-align: top;
+}
+
+/* Lists */
+.math-renderer ul,
+.math-renderer ol {
+  display: block;
+  margin: 0.5em 0;
+  padding-left: 1.5em;
+}
+
+.math-renderer li {
+  display: list-item;
+  margin: 0.25em 0;
+}
+
+/* Block elements */
+.math-renderer blockquote {
+  display: block;
+  margin: 0.5em 0;
+  padding-left: 1em;
+  border-left: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.math-renderer pre,
+.math-renderer code {
+  font-family: ui-monospace, monospace;
+}
+
+.math-renderer pre {
+  display: block;
+  margin: 0.5em 0;
+  padding: 0.75em;
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+}
+
+.math-renderer code {
+  padding: 0.15em 0.35em;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  font-size: 0.9em;
+}

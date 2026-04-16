@@ -1,0 +1,19 @@
+.saveButton {
+  background-color: #ffffff !important;
+  border: 1px solid #d9dce1 !important;
+  color: #3d3d3d !important;
+  font-family: "Reddit Sans", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.cancelButton {
+  background-color: #1b2124 !important;
+  color: #ffffff !important;
+  font-family: "Reddit Sans", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+}
+

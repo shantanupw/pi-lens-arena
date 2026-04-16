@@ -1,0 +1,10 @@
+ .avatarContainer {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   width: 40px;
+   height: 40px;
+   border-radius: 9999px;
+   background: var(--Auxillary-Link-200, #BCD8F1);
+ }
+

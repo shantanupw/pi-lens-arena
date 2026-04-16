@@ -1,0 +1,2 @@
+export * from "./watchHistory.service";
+

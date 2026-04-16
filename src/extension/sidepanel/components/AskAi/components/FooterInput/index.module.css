@@ -1,0 +1,16 @@
+.footerContainer {
+  background: var(--Elevation-page_bg-2, #1e1e24);
+}
+
+.inputWrapper {
+  backdrop-filter: blur(16px);
+}
+
+.voicePill {
+  background: radial-gradient(
+    100% 100% at 0% 0%,
+    rgba(139, 123, 247, 0.35),
+    rgba(56, 189, 248, 0.12)
+  );
+}
+

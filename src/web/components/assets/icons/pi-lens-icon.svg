@@ -1,0 +1,15 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_2541_21942)">
+<path d="M24 0.34375C36.8855 0.343866 47.3311 10.7902 47.3311 23.6758C47.3309 36.5612 36.8855 47.0067 24 47.0068C11.1144 47.0068 0.668085 36.5613 0.667969 23.6758C0.667969 10.7902 11.1144 0.34375 24 0.34375ZM24 8.28711C15.501 8.28711 8.61133 15.1767 8.61133 23.6758C8.61144 32.1747 15.501 39.0645 24 39.0645C32.4989 39.0643 39.3886 32.1746 39.3887 23.6758C39.3887 15.1768 32.4989 8.28723 24 8.28711Z" fill="url(#paint0_linear_2541_21942)" stroke="#02F9FF" stroke-width="0.99283"/>
+<ellipse opacity="0.2" cx="18.1029" cy="21.415" rx="2.2103" ry="3.17649" transform="rotate(14.8 18.1029 21.415)" fill="#02F9FF"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_2541_21942" x1="23.9998" y1="-0.152344" x2="23.9998" y2="47.5035" gradientUnits="userSpaceOnUse">
+<stop offset="0.581731" stop-color="#5E5CE4"/>
+<stop offset="1" stop-color="#04F5FE"/>
+</linearGradient>
+<clipPath id="clip0_2541_21942">
+<rect width="48" height="48" fill="white"/>
+</clipPath>
+</defs>
+</svg>

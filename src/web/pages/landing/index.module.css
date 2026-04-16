@@ -1,0 +1,15 @@
+.login_modal {
+  @apply !rounded-xl overflow-hidden border border-[#363636];
+}
+
+.login_modal>div:first-child>svg:hover {
+  @apply !bg-transparent;
+}
+
+.login_modal>div:first-child>svg>path {
+  @apply text-white;
+}
+
+.login_modal_body {
+  @apply !p-0 ;
+}

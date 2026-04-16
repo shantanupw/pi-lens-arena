@@ -1,0 +1,21 @@
+.watchHistoryContainer {
+  min-height: 100vh;
+  background-color: var(--grey-6, #f8f8f8);
+}
+
+.contentContainer {
+  padding: 32px 160px;
+}
+
+.contentWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.historyCard {
+  background-color: var(--grey-10, #1b2124);
+  border-radius: 12px;
+  padding: 24px;
+}
+

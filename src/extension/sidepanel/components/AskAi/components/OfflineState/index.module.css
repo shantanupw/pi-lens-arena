@@ -1,0 +1,106 @@
+.container {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.iconCircle {
+  display: flex;
+  height: 120px;
+  width: 120px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #d2e8fb;
+}
+
+.textBlock {
+  margin-top: 16px;
+  width: 100%;
+  max-width: 344px;
+}
+
+.iconContent {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.dotLarge,
+.dotMedium,
+.dotSmall,
+.dotMediumAlt,
+.dotTiny {
+  position: absolute;
+  border-radius: 9999px;
+  background: #2b2a38;
+}
+
+.dotLarge {
+  left: 12px;
+  top: 6px;
+  height: 9px;
+  width: 9px;
+}
+
+.dotMedium {
+  left: 2px;
+  top: 19px;
+  height: 8px;
+  width: 8px;
+}
+
+.pill {
+  position: absolute;
+  left: 12px;
+  top: 18px;
+  height: 10px;
+  width: 20px;
+  border-radius: 9999px;
+  background: #2b2a38;
+}
+
+.dotSmall {
+  left: 3px;
+  top: 33px;
+  height: 7px;
+  width: 7px;
+}
+
+.dotMediumAlt {
+  left: 15px;
+  top: 31px;
+  height: 9px;
+  width: 9px;
+}
+
+.dotTiny {
+  left: 28px;
+  top: 24px;
+  height: 6px;
+  width: 6px;
+}
+
+.title {
+  color: #fbfbfb;
+  font-family: "Reddit Sans", sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.subtitle {
+  margin-top: 0;
+  color: #fbfbfb;
+  font-family: "Reddit Sans", sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+}

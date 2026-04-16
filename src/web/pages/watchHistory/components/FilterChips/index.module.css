@@ -1,0 +1,54 @@
+.container {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 10px;
+  border-radius: 28px;
+  gap: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chipActive {
+  background-color: #101014;
+  border: 1px solid #8C8CA0;
+}
+
+.chipInactive {
+  background-color: #09090B;
+  border: 1px solid #3A3A46;
+}
+
+.chipContent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+}
+
+.removeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.removeButton:hover {
+  opacity: 0.7;
+}
