@@ -9,77 +9,84 @@ interface BadgeTier {
   label: string;
   subtitle: string;
   emoji: string;
-  /** Tailwind/inline gradient text color */
   gradient: string;
-  /** Border glow color (hex for inline style) */
   glowColor: string;
-  /** Inner bg color */
   bgColor: string;
-  /** Bar fill color */
-  fillColor: string;
 }
 
 /**
- * Maps accuracy % → badge tier. Tiers are inspired by gambling/gaming
- * rank systems (poker chip ranks, slot machine jackpots, battle-pass tiers).
+ * Converts accuracy ratio → simulated accuracy percentile using the same
+ * steep exponential curve as PercentileFeedback.tsx.
  *
- * < 25%   → "Struggling"   (common)
- * 25-49%  → "Challenger"   (uncommon)
- * 50-69%  → "Skilled"      (rare)
- * 70-84%  → "Expert"       (epic)
- * 85-94%  → "Master"       (legendary)
- * 95-100% → "Ace"          (ultra-rare jackpot)
+ * 100% correct → 97th percentile (Top 3%)
+ * 80%  correct → 85th percentile (Top 15%)
+ * 60%  correct → 60th percentile (Top 40%)
+ * 40%  correct → 35th percentile (Top 65%)
+ *  0%  correct → 10th percentile (Top 90%)
  */
-const getBadgeTier = (pct: number): BadgeTier => {
-  if (pct >= 95)
+const getAccuracyPercentile = (correctCount: number, totalQuestions: number): number => {
+  if (totalQuestions === 0) return 50;
+  const ratio = correctCount / totalQuestions;
+  const percentile = Math.round(10 + 87 * Math.pow(ratio, 1.5));
+  return Math.min(97, Math.max(8, percentile));
+};
+
+/**
+ * Maps accuracy percentile → badge tier.
+ * Thresholds mirror the percentile curve above, not raw accuracy %.
+ *
+ * Top  3%  (≥97) → ACE       💎  (jackpot)
+ * Top 10%  (≥90) → MASTER    🏆  (legendary)
+ * Top 25%  (≥75) → EXPERT    🔥  (epic)
+ * Top 50%  (≥50) → SKILLED   ⚡  (rare)
+ * Top 75%  (≥25) → CHALLENGER 🎯 (uncommon)
+ *  Rest          → ROOKIE    🌱  (common)
+ */
+const getBadgeTier = (percentile: number): BadgeTier => {
+  if (percentile >= 97)
     return {
       label: "ACE",
-      subtitle: "Perfect run — jackpot!",
+      subtitle: "Jackpot — top 3% worldwide",
       emoji: "💎",
       gradient: "linear-gradient(135deg, #a78bfa, #60a5fa, #34d399)",
       glowColor: "#a78bfa",
       bgColor: "rgba(167,139,250,0.08)",
-      fillColor: "#a78bfa",
     };
-  if (pct >= 85)
+  if (percentile >= 90)
     return {
       label: "MASTER",
-      subtitle: "Top of the leaderboard",
+      subtitle: "Top 10% — legendary rank",
       emoji: "🏆",
       gradient: "linear-gradient(135deg, #fbbf24, #f59e0b)",
       glowColor: "#f59e0b",
       bgColor: "rgba(251,191,36,0.08)",
-      fillColor: "#fbbf24",
     };
-  if (pct >= 70)
+  if (percentile >= 75)
     return {
       label: "EXPERT",
-      subtitle: "High roller",
+      subtitle: "Top 25% — high roller",
       emoji: "🔥",
       gradient: "linear-gradient(135deg, #f97316, #ef4444)",
       glowColor: "#f97316",
       bgColor: "rgba(249,115,22,0.08)",
-      fillColor: "#f97316",
     };
-  if (pct >= 50)
+  if (percentile >= 50)
     return {
       label: "SKILLED",
-      subtitle: "Building momentum",
+      subtitle: "Top 50% — building momentum",
       emoji: "⚡",
       gradient: "linear-gradient(135deg, #22d3ee, #6366f1)",
       glowColor: "#22d3ee",
       bgColor: "rgba(34,211,238,0.08)",
-      fillColor: "#22d3ee",
     };
-  if (pct >= 25)
+  if (percentile >= 25)
     return {
       label: "CHALLENGER",
-      subtitle: "Keep grinding",
+      subtitle: "Top 75% — keep grinding",
       emoji: "🎯",
       gradient: "linear-gradient(135deg, #4ade80, #22c55e)",
       glowColor: "#4ade80",
       bgColor: "rgba(74,222,128,0.08)",
-      fillColor: "#4ade80",
     };
   return {
     label: "ROOKIE",
@@ -88,20 +95,30 @@ const getBadgeTier = (pct: number): BadgeTier => {
     gradient: "linear-gradient(135deg, #94a3b8, #64748b)",
     glowColor: "#94a3b8",
     bgColor: "rgba(148,163,184,0.08)",
-    fillColor: "#94a3b8",
   };
 };
 
 /**
- * QuizAchievementBadge — a gaming-style achievement displayed on the completed
- * quiz card. Shows the player's rank tier, score bar, and motivational subtitle.
+ * QuizAchievementBadge — gaming-style rank badge shown post-quiz.
+ *
+ * Displays the student's PERCENTILE rank (e.g., "Top 15%") rather than
+ * raw accuracy, so students understand how they compare to everyone else.
+ * Tier is determined by the same percentile curve used in the live
+ * PercentileFeedback indicator during the quiz.
  */
 const QuizAchievementBadge = ({
   correctCount,
   totalQuestions,
 }: QuizAchievementBadgeProps) => {
-  const pct = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
-  const tier = useMemo(() => getBadgeTier(pct), [pct]);
+  const percentile = useMemo(
+    () => getAccuracyPercentile(correctCount, totalQuestions),
+    [correctCount, totalQuestions],
+  );
+
+  const tier = useMemo(() => getBadgeTier(percentile), [percentile]);
+
+  // "Top X%" label for display
+  const topPct = Math.max(3, 100 - percentile);
 
   return (
     <div
@@ -123,25 +140,31 @@ const QuizAchievementBadge = ({
         {tier.emoji}
       </div>
 
-      {/* Label + bar */}
+      {/* Label + percentile + bar */}
       <div className="flex flex-col gap-1 flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-1">
           <span
-            style={{ backgroundImage: tier.gradient, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}
+            style={{
+              backgroundImage: tier.gradient,
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}
             className="text-sm font-extrabold tracking-widest leading-none"
           >
             {tier.label}
           </span>
-          <span className="text-[11px] font-semibold text-[#d9d9da] leading-none flex-shrink-0">
-            {correctCount}/{totalQuestions} correct
+          {/* Percentile rank — primary display value */}
+          <span className="text-[11px] font-bold text-[#d9d9da] leading-none flex-shrink-0">
+            Top {topPct}%
           </span>
         </div>
 
-        {/* XP-style progress bar */}
+        {/* XP-style bar filled to percentile */}
         <div className="h-1.5 w-full rounded-full bg-[#2a2a36] overflow-hidden">
           <div
             style={{
-              width: `${pct}%`,
+              width: `${percentile}%`,
               backgroundImage: tier.gradient,
               transition: "width 0.8s cubic-bezier(0.34,1.56,0.64,1)",
             }}
