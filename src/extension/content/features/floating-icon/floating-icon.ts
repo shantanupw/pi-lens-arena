@@ -2082,8 +2082,13 @@ const QUIZ_CTA_MESSAGES = [
   { emoji: "🎰", text: "Try the quiz" },
 ];
 
-let quizCtaDismissed = false;
 let quizCtaAutoHideTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Repeating interval that re-shows the quiz CTA badge every 5 minutes.
+ * Cleared when the user clicks through to the quiz (hard dismiss).
+ */
+let quizCtaRepeatInterval: ReturnType<typeof setInterval> | null = null;
 
 /**
  * Create the quiz CTA badge element
@@ -2111,17 +2116,16 @@ const createQuizCTABadge = (): HTMLElement => {
 /**
  * Show the quiz CTA badge above the floating icon.
  * Picks a random message from the rotation pool.
- * Auto-hides after 12 seconds. Clicking opens the sidepanel to quiz
- * and permanently dismisses the badge for this session.
+ * Auto-hides after 8 seconds, then re-appears every 5 minutes.
+ * Clicking opens the sidepanel to quiz and stops the repeating interval.
  */
 export const showQuizCTABadge = (): void => {
-  if (quizCtaDismissed) return;
   if (!isWatchPage()) return;
 
   const wrapper = document.getElementById("pi-lens-wrapper");
   if (!wrapper) return;
 
-  // Don't show if dropdown is open
+  // Don't show on top of open dropdown
   const dropdown = document.getElementById("pi-lens-dropdown");
   if (dropdown?.classList.contains("open")) return;
 
@@ -2131,7 +2135,7 @@ export const showQuizCTABadge = (): void => {
     wrapper.appendChild(cta);
   }
 
-  // Pick a random message
+  // Pick a different random message each time so it feels fresh
   const msg =
     QUIZ_CTA_MESSAGES[Math.floor(Math.random() * QUIZ_CTA_MESSAGES.length)];
 
@@ -2140,18 +2144,16 @@ export const showQuizCTABadge = (): void => {
   if (emojiEl) emojiEl.textContent = msg.emoji;
   if (textEl) textEl.textContent = msg.text;
 
-  // Wake from dormant state so the badge is visible
+  // Wake from dormant so the badge is visible
   handleFloatingIconActivity();
 
   // Show with animation
   cta.classList.add("show");
 
-  // Click handler — open quiz and dismiss permanently
+  // Click handler — open quiz and STOP repeating (hard dismiss)
   const handleClick = () => {
-    quizCtaDismissed = true;
-    hideQuizCTABadge();
+    stopQuizCTARepeat();
 
-    // Open sidepanel to quiz
     openSidePanelFromContentScript(
       { optionId: SidepanelOptionId.QUIZ },
       () => {},
@@ -2160,19 +2162,37 @@ export const showQuizCTABadge = (): void => {
     cta?.removeEventListener("click", handleClick);
   };
 
-  // Remove old handler first to avoid stacking
+  // Re-attach to avoid stacking listeners
   cta.removeEventListener("click", handleClick);
   cta.addEventListener("click", handleClick);
 
-  // Auto-hide after 12 seconds
+  // Auto-hide after 8 seconds
   if (quizCtaAutoHideTimer) clearTimeout(quizCtaAutoHideTimer);
   quizCtaAutoHideTimer = setTimeout(() => {
     hideQuizCTABadge();
-  }, 12000);
+  }, 8000);
+
+  // Start the 5-minute repeat cycle if not already running
+  if (!quizCtaRepeatInterval) {
+    quizCtaRepeatInterval = setInterval(() => {
+      showQuizCTABadge(); // re-shows with a fresh random message
+    }, 5 * 60 * 1000); // 5 minutes
+  }
 };
 
 /**
- * Hide the quiz CTA badge
+ * Stop the 5-minute repeat interval (called on hard dismiss via click).
+ */
+export const stopQuizCTARepeat = (): void => {
+  if (quizCtaRepeatInterval) {
+    clearInterval(quizCtaRepeatInterval);
+    quizCtaRepeatInterval = null;
+  }
+  hideQuizCTABadge();
+};
+
+/**
+ * Hide the quiz CTA badge (without stopping the repeat interval).
  */
 export const hideQuizCTABadge = (): void => {
   if (quizCtaAutoHideTimer) {

@@ -122,7 +122,7 @@ const PercentileFeedback = ({
         <span className="text-sm leading-none">🎯</span>
         <div className="flex flex-col min-w-0">
           <span className="text-[11px] font-medium text-text-option leading-tight truncate">
-            Accuracy
+            Percentile
           </span>
           <span
             className={`text-xs font-semibold leading-tight quiz-count-up ${accuracyColor}`}
