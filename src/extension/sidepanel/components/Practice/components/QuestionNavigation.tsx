@@ -16,20 +16,70 @@ interface QuestionNavProps {
   totalQuestions: number;
   currentQuestion?: Question;
   progress: number;
+  attemptedCount: number;
+  elapsedSeconds: number;
+  totalTimeSeconds: number;
   onOpenLegend: () => void;
   onReport: () => void;
   onEndSubmit: () => void;
 }
 
+/**
+ * Format seconds into MM:SS display string
+ */
+const formatTime = (seconds: number): string => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+};
+
+const TimerIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+  >
+    <circle
+      cx="12"
+      cy="13"
+      r="8"
+      stroke="currentColor"
+      strokeWidth="2"
+    />
+    <path
+      d="M12 9V13L15 15"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M9 2H15"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 const QuestionNavigation = ({
   totalQuestions,
   currentQuestion,
   progress,
+  attemptedCount,
+  elapsedSeconds,
+  totalTimeSeconds,
   onOpenLegend,
   onReport,
   onEndSubmit,
 }: QuestionNavProps) => {
   if (!totalQuestions || !currentQuestion) return null;
+
+  const timeRemaining = Math.max(0, totalTimeSeconds - elapsedSeconds);
+  const timeRatio = totalTimeSeconds > 0 ? timeRemaining / totalTimeSeconds : 1;
+  const isTimeLow = timeRatio < 0.2;
 
   return (
     <>
@@ -56,9 +106,29 @@ const QuestionNavigation = ({
         </div>
       </div>
 
-      <div className="h-1 bg-grey-200 mx-4">
+      {/* Progress info row */}
+      <div className="flex items-center justify-between px-4 pb-1.5">
+        <span className="text-xs font-medium text-text-option">
+          {attemptedCount} of {totalQuestions} questions
+        </span>
+        {totalTimeSeconds > 0 && (
+          <span
+            className={`flex items-center gap-1 text-xs font-medium ${
+              isTimeLow
+                ? "text-auxillary-red-400 quiz-pulse-glow"
+                : "text-text-option"
+            }`}
+          >
+            <TimerIcon />
+            {formatTime(timeRemaining)} left
+          </span>
+        )}
+      </div>
+
+      {/* Progress bar */}
+      <div className="h-1.5 bg-grey-200 mx-4 rounded-full overflow-hidden">
         <div
-          className="h-full bg-secondary-green-400 transition-all duration-300"
+          className="h-full bg-secondary-green-400 quiz-progress-fill rounded-full"
           style={{ width: `${progress}%` }}
         />
       </div>

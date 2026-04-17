@@ -59,6 +59,7 @@ export interface QuizCardProps {
   onResumeClick: () => void;
   onReattemptClick: () => void;
   onAttemptClick: () => void;
+  onShareClick?: () => void;
 }
 
 export interface QuizCardHeaderProps {
@@ -81,6 +82,7 @@ export interface QuizCardActionsProps {
   onResumeClick: () => void;
   onReattemptClick: () => void;
   onAttemptClick: () => void;
+  onShareClick?: () => void;
 }
 
 export interface QuizScoreBadgeProps {
@@ -95,6 +97,7 @@ export interface QuizListProps {
   onAttemptClick: (quizId: string, quizOrder: number) => void;
   onResumeClick: (quizId: string, attemptId?: string) => void;
   onReattemptClick: (quizId: string, attemptId?: string) => void;
+  onShareClick?: (quizId: string, totalQuestions: number, correctCount: number) => void;
 }
 
 export interface QuizEndMessageProps {

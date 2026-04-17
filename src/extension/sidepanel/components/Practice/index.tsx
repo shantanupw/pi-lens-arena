@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useLocalLottie } from "@/shared/hooks/useLocalLottie";
 import { quizSubmitSuccess } from "@lottie";
@@ -24,8 +24,15 @@ import QuestionNavigation from "./components/QuestionNavigation";
 import QuestionContent from "./components/QuestionContent";
 import Footer from "./components/Footer";
 import SolutionModal from "./components/SolutionModal";
+import PercentileFeedback from "./components/PercentileFeedback";
+import MotivationalCallout from "./components/MotivationalCallout";
+import type { CalloutTrigger } from "./components/MotivationalCallout";
 import { QuestionType, AnswerState, BACKEND_QUESTION_TYPES } from "./types";
 import { getVideoIdFromUrl } from "../Resources/lib";
+import "./quiz-animations.css";
+
+/** Default quiz time limit in seconds (30 minutes) */
+const DEFAULT_QUIZ_TIME_SECONDS = 30 * 60;
 
 interface Option {
   id: string;
@@ -282,6 +289,19 @@ const PracticePage = (props: PracticePageProps) => {
   const [isSubmittingQuiz, setIsSubmittingQuiz] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
 
+  // ── Engagement feature state ──
+  const [currentStreak, setCurrentStreak] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [activeCallout, setActiveCallout] = useState<CalloutTrigger | null>(null);
+  const [calloutKey, setCalloutKey] = useState(0);
+  const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+  const [questionTimes, setQuestionTimes] = useState<number[]>([]);
+
+  const quizActiveRef = useRef(true);
+  const halfwayShownRef = useRef(false);
+  const threequarterShownRef = useRef(false);
+  const firstCorrectShownRef = useRef(false);
+
   // Celebration lottie animation - hide when animation completes
   const { containerRef: celebrationRef } = useLocalLottie({
     animationData: showCelebration ? quizSubmitSuccess : null,
@@ -289,6 +309,99 @@ const PracticePage = (props: PracticePageProps) => {
     autoplay: true,
     onComplete: () => setShowCelebration(false),
   });
+
+  // ── Timer interval ──
+  useEffect(() => {
+    quizActiveRef.current = true;
+    const interval = setInterval(() => {
+      if (quizActiveRef.current) {
+        setElapsedSeconds((prev) => prev + 1);
+      }
+    }, 1000);
+    return () => {
+      quizActiveRef.current = false;
+      clearInterval(interval);
+    };
+  }, []);
+
+  // Reset question start time when navigating to a new question
+  useEffect(() => {
+    setQuestionStartTime(Date.now());
+  }, [currentQuestionIndex]);
+
+  /**
+   * Trigger a motivational callout with deduplication
+   */
+  const triggerCallout = useCallback((message: string, variant: CalloutTrigger["variant"]) => {
+    setActiveCallout({ message, variant });
+    setCalloutKey((prev) => prev + 1);
+  }, []);
+
+  /**
+   * Determine and fire motivational callout based on current quiz state.
+   * Called after each answer submission.
+   */
+  const checkCalloutTriggers = useCallback(
+    (isCorrect: boolean, newStreak: number, newAttempted: number, total: number) => {
+      // Priority: streak > milestone > encouragement
+      // Only show one callout per answer
+
+      // Streak callouts
+      if (isCorrect && newStreak === 3) {
+        triggerCallout("Nice streak! 🔥 You're on fire.", "success");
+        return;
+      }
+      if (isCorrect && newStreak === 5) {
+        triggerCallout("5 in a row! You really know this stuff.", "success");
+        return;
+      }
+      if (isCorrect && newStreak >= 7 && newStreak % 2 === 1) {
+        triggerCallout(`${newStreak} streak! Unstoppable 🚀`, "success");
+        return;
+      }
+
+      // First correct
+      if (isCorrect && newAttempted === 1 && !firstCorrectShownRef.current) {
+        firstCorrectShownRef.current = true;
+        triggerCallout("Great start! Keep it going.", "success");
+        return;
+      }
+
+      // Halfway milestone
+      const halfwayPoint = Math.ceil(total / 2);
+      if (newAttempted === halfwayPoint && !halfwayShownRef.current) {
+        halfwayShownRef.current = true;
+        triggerCallout(
+          "Halfway there! This quiz is shareable after you finish 👀",
+          "neutral",
+        );
+        return;
+      }
+
+      // 75% milestone  
+      const threeQuarterPoint = Math.ceil(total * 0.75);
+      if (newAttempted === threeQuarterPoint && !threequarterShownRef.current) {
+        threequarterShownRef.current = true;
+        triggerCallout("Almost done. Finish strong 💪", "neutral");
+        return;
+      }
+
+      // Streak broken encouragement (only if they had a streak ≥ 3)
+      if (!isCorrect && newStreak === 0) {
+        // We check the *previous* streak via the state that was just reset
+        // The parent passes the old streak before reset
+      }
+    },
+    [triggerCallout],
+  );
+
+  /**
+   * Record time taken for the current question and update averages
+   */
+  const recordQuestionTime = useCallback(() => {
+    const elapsed = (Date.now() - questionStartTime) / 1000;
+    setQuestionTimes((prev) => [...prev, elapsed]);
+  }, [questionStartTime]);
 
   /**
    * Helper function to save answer state along with selected options
@@ -783,14 +896,26 @@ const PracticePage = (props: PracticePageProps) => {
           if (isCorrect) {
             setAnswerState(AnswerState.CORRECT);
             setCorrectCount((prev) => prev + 1);
+            const newStreak = currentStreak + 1;
+            setCurrentStreak(newStreak);
             saveAnswerState(currentQuestionIndex, AnswerState.CORRECT, [value]);
             setShowCelebration(true);
+            recordQuestionTime();
+            checkCalloutTriggers(true, newStreak, attemptedCount + 1, totalQuestions);
           } else {
             setAnswerState(AnswerState.INCORRECT);
             setIncorrectCount((prev) => prev + 1);
+            const prevStreak = currentStreak;
+            setCurrentStreak(0);
             saveAnswerState(currentQuestionIndex, AnswerState.INCORRECT, [
               value,
             ]);
+            recordQuestionTime();
+            if (prevStreak >= 3) {
+              triggerCallout("Tough one. Shake it off.", "encouragement");
+            } else {
+              checkCalloutTriggers(false, 0, attemptedCount + 1, totalQuestions);
+            }
           }
 
           // Increment question count for feedback tracking
@@ -895,20 +1020,32 @@ const PracticePage = (props: PracticePageProps) => {
         if (isCorrect) {
           setAnswerState(AnswerState.CORRECT);
           setCorrectCount((prev) => prev + 1);
+          const newStreak = currentStreak + 1;
+          setCurrentStreak(newStreak);
           saveAnswerState(
             currentQuestionIndex,
             AnswerState.CORRECT,
             selectedOptions,
           );
           setShowCelebration(true);
+          recordQuestionTime();
+          checkCalloutTriggers(true, newStreak, attemptedCount + 1, totalQuestions);
         } else {
           setAnswerState(AnswerState.INCORRECT);
           setIncorrectCount((prev) => prev + 1);
+          const prevStreak = currentStreak;
+          setCurrentStreak(0);
           saveAnswerState(
             currentQuestionIndex,
             AnswerState.INCORRECT,
             selectedOptions,
           );
+          recordQuestionTime();
+          if (prevStreak >= 3) {
+            triggerCallout("Tough one. Shake it off.", "encouragement");
+          } else {
+            checkCalloutTriggers(false, 0, attemptedCount + 1, totalQuestions);
+          }
         }
 
         // Increment question count for feedback tracking
@@ -939,19 +1076,31 @@ const PracticePage = (props: PracticePageProps) => {
         if (isCorrect) {
           setAnswerState(AnswerState.CORRECT);
           setCorrectCount((prev) => prev + 1);
+          const newStreak = currentStreak + 1;
+          setCurrentStreak(newStreak);
           saveAnswerState(
             currentQuestionIndex,
             AnswerState.CORRECT,
             selectedOptions,
           );
+          recordQuestionTime();
+          checkCalloutTriggers(true, newStreak, attemptedCount + 1, totalQuestions);
         } else {
           setAnswerState(AnswerState.INCORRECT);
           setIncorrectCount((prev) => prev + 1);
+          const prevStreak = currentStreak;
+          setCurrentStreak(0);
           saveAnswerState(
             currentQuestionIndex,
             AnswerState.INCORRECT,
             selectedOptions,
           );
+          recordQuestionTime();
+          if (prevStreak >= 3) {
+            triggerCallout("Tough one. Shake it off.", "encouragement");
+          } else {
+            checkCalloutTriggers(false, 0, attemptedCount + 1, totalQuestions);
+          }
         }
 
         if (onSubmitAnswer) {
@@ -963,11 +1112,13 @@ const PracticePage = (props: PracticePageProps) => {
       // Fallback: treat as incorrect on error
       setAnswerState(AnswerState.INCORRECT);
       setIncorrectCount((prev) => prev + 1);
+      setCurrentStreak(0);
       saveAnswerState(
         currentQuestionIndex,
         AnswerState.INCORRECT,
         selectedOptions,
       );
+      recordQuestionTime();
     } finally {
       setIsSubmittingAnswer(false);
     }
@@ -1140,6 +1291,34 @@ const PracticePage = (props: PracticePageProps) => {
     }
   };
 
+  const handleChallengeClick = async () => {
+    const accuracyPct =
+      correctCount + incorrectCount > 0
+        ? Math.round((correctCount / (correctCount + incorrectCount)) * 100)
+        : 0;
+
+    const shareText = `I scored ${accuracyPct}% on this quiz! Think you can beat me? 🧠🔥`;
+
+    // Try native share first (works on mobile & some desktop)
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Quiz Challenge",
+          text: shareText,
+        });
+      } catch {
+        // User cancelled or share failed — ignore
+      }
+    } else {
+      // Fallback: copy to clipboard
+      try {
+        await navigator.clipboard.writeText(shareText);
+      } catch {
+        // Clipboard not available — ignore
+      }
+    }
+  };
+
   const handleQuizFeedbackSubmit = async (data: QuizFeedbackSubmitData) => {
     setIsSubmittingQuizFeedback(true);
     try {
@@ -1213,6 +1392,9 @@ const PracticePage = (props: PracticePageProps) => {
         totalQuestions={totalQuestions}
         currentQuestion={currentQuestion}
         progress={progress}
+        attemptedCount={attemptedCount}
+        elapsedSeconds={elapsedSeconds}
+        totalTimeSeconds={DEFAULT_QUIZ_TIME_SECONDS}
         onOpenLegend={() => setShowLegendPanel(true)}
         onReport={handleReportClick}
         onEndSubmit={handleExitClick}
@@ -1229,6 +1411,18 @@ const PracticePage = (props: PracticePageProps) => {
           </div>
         )}
 
+
+        {/* Live percentile indicator — above question */}
+        <PercentileFeedback
+          attemptedCount={attemptedCount}
+          correctCount={correctCount}
+          avgTimePerQuestion={
+            questionTimes.length > 0
+              ? questionTimes.reduce((a, b) => a + b, 0) / questionTimes.length
+              : 30
+          }
+        />
+
         <QuestionContent
           isLoading={isLoading}
           loadError={loadError}
@@ -1244,6 +1438,12 @@ const PracticePage = (props: PracticePageProps) => {
           showNumericValidationError={showNumericValidationError}
         />
 
+        {/* Motivational callout — inline above nav buttons */}
+        <MotivationalCallout
+          callout={activeCallout}
+          calloutKey={calloutKey}
+        />
+
         <Footer
           answerState={answerState}
           currentQuestionIndex={currentQuestionIndex}
@@ -1256,6 +1456,8 @@ const PracticePage = (props: PracticePageProps) => {
               : false
           }
           isSubmittingAnswer={isSubmittingAnswer}
+          correctCount={correctCount}
+          attemptedCount={attemptedCount}
           onPrevious={handlePreviousQuestion}
           onNext={handleNextQuestion}
           onExit={handleExitClick}
@@ -1294,6 +1496,7 @@ const PracticePage = (props: PracticePageProps) => {
         incorrectCount={incorrectCount}
         notAnsweredCount={totalQuestions - correctCount - incorrectCount}
         variant={exitModalVariant}
+        onChallengeClick={handleChallengeClick}
       />
 
       {/* Report Question Modal */}

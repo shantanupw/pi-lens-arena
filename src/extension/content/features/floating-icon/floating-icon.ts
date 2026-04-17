@@ -1696,6 +1696,17 @@ export const handleVideoEntityUpdateForFloatingIcon = async (
         },
       );
       setOptionState(optionId, dropdownState);
+
+      // Show quiz CTA nudge badge when quiz becomes available
+      if (
+        optionId === SidepanelOptionId.QUIZ &&
+        dropdownState === DropdownUiState.DEFAULT
+      ) {
+        // Small delay so the icon animation settles first
+        setTimeout(() => {
+          showQuizCTABadge();
+        }, 2000);
+      }
     });
 
     // Ensure options are visible when not live (in case they were hidden before)
@@ -2053,6 +2064,127 @@ export const removeNotification = (): void => {
   }
 };
 
+// ============================================================================
+// QUIZ CTA NUDGE BADGE
+// ============================================================================
+// A persistent badge above the floating icon that drives quiz conversion.
+// Shows when quiz entities become available (COMPLETED / IN_PROCESS).
+// Uses gaming/gambling-inspired urgency copy to boost click-through.
+// Auto-hides after 12s. Permanently dismissed on click (per session).
+// ============================================================================
+
+/** Rotating quiz CTA messages — gaming/gambling inspired urgency */
+const QUIZ_CTA_MESSAGES = [
+  { emoji: "🎯", text: "Test yourself now" },
+  { emoji: "🔥", text: "Quiz ready — go!" },
+  { emoji: "⚡", text: "Check your prep" },
+  { emoji: "🏆", text: "Can you ace this?" },
+  { emoji: "🎰", text: "Try the quiz" },
+];
+
+let quizCtaDismissed = false;
+let quizCtaAutoHideTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Create the quiz CTA badge element
+ */
+const createQuizCTABadge = (): HTMLElement => {
+  const cta = document.createElement("div");
+  cta.id = "pi-lens-quiz-cta";
+
+  const badge = document.createElement("div");
+  badge.className = "pi-lens-quiz-cta-badge";
+
+  const emojiSpan = document.createElement("span");
+  emojiSpan.className = "pi-lens-quiz-cta-emoji";
+
+  const textSpan = document.createElement("span");
+  textSpan.className = "pi-lens-quiz-cta-text";
+
+  badge.appendChild(emojiSpan);
+  badge.appendChild(textSpan);
+  cta.appendChild(badge);
+
+  return cta;
+};
+
+/**
+ * Show the quiz CTA badge above the floating icon.
+ * Picks a random message from the rotation pool.
+ * Auto-hides after 12 seconds. Clicking opens the sidepanel to quiz
+ * and permanently dismisses the badge for this session.
+ */
+export const showQuizCTABadge = (): void => {
+  if (quizCtaDismissed) return;
+  if (!isWatchPage()) return;
+
+  const wrapper = document.getElementById("pi-lens-wrapper");
+  if (!wrapper) return;
+
+  // Don't show if dropdown is open
+  const dropdown = document.getElementById("pi-lens-dropdown");
+  if (dropdown?.classList.contains("open")) return;
+
+  let cta = document.getElementById("pi-lens-quiz-cta");
+  if (!cta) {
+    cta = createQuizCTABadge();
+    wrapper.appendChild(cta);
+  }
+
+  // Pick a random message
+  const msg =
+    QUIZ_CTA_MESSAGES[Math.floor(Math.random() * QUIZ_CTA_MESSAGES.length)];
+
+  const emojiEl = cta.querySelector(".pi-lens-quiz-cta-emoji") as HTMLElement;
+  const textEl = cta.querySelector(".pi-lens-quiz-cta-text") as HTMLElement;
+  if (emojiEl) emojiEl.textContent = msg.emoji;
+  if (textEl) textEl.textContent = msg.text;
+
+  // Wake from dormant state so the badge is visible
+  handleFloatingIconActivity();
+
+  // Show with animation
+  cta.classList.add("show");
+
+  // Click handler — open quiz and dismiss permanently
+  const handleClick = () => {
+    quizCtaDismissed = true;
+    hideQuizCTABadge();
+
+    // Open sidepanel to quiz
+    openSidePanelFromContentScript(
+      { optionId: SidepanelOptionId.QUIZ },
+      () => {},
+    );
+
+    cta?.removeEventListener("click", handleClick);
+  };
+
+  // Remove old handler first to avoid stacking
+  cta.removeEventListener("click", handleClick);
+  cta.addEventListener("click", handleClick);
+
+  // Auto-hide after 12 seconds
+  if (quizCtaAutoHideTimer) clearTimeout(quizCtaAutoHideTimer);
+  quizCtaAutoHideTimer = setTimeout(() => {
+    hideQuizCTABadge();
+  }, 12000);
+};
+
+/**
+ * Hide the quiz CTA badge
+ */
+export const hideQuizCTABadge = (): void => {
+  if (quizCtaAutoHideTimer) {
+    clearTimeout(quizCtaAutoHideTimer);
+    quizCtaAutoHideTimer = null;
+  }
+  const cta = document.getElementById("pi-lens-quiz-cta");
+  if (cta) {
+    cta.classList.remove("show");
+  }
+};
+
 /**
  * Create wrapper container that holds both floating icon and notification
  */
@@ -2090,6 +2222,10 @@ const createFloatingIconWrapper = (): HTMLElement => {
   // Create notification container (initially hidden)
   const notification = createNotification();
   wrapper.appendChild(notification);
+
+  // Create quiz CTA badge (initially hidden)
+  const quizCTA = createQuizCTABadge();
+  wrapper.appendChild(quizCTA);
 
   return wrapper;
 };
@@ -2269,6 +2405,9 @@ const DROPDOWN_OPTIONS: DropdownOption[] = [
 
 const handleIconClick = async (_floatingIcon: HTMLElement): Promise<void> => {
   console.log("Floating icon clicked");
+
+  // Hide quiz CTA badge on any icon interaction
+  hideQuizCTABadge();
 
   // On non-watch pages, show notification instead of opening dropdown
   if (!isWatchPage()) {

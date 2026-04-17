@@ -1,0 +1,187 @@
+/* ============================================================
+   Quiz Engagement Animations
+   Used by: PercentileFeedback, MotivationalCallout, Footer,
+            QuestionContent during quiz attempt flow.
+   ============================================================ */
+
+/* -- Toast / callout slide-in from bottom -- */
+@keyframes quizSlideInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes quizSlideOutDown {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.quiz-slide-in-up {
+  animation: quizSlideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.quiz-slide-out-down {
+  animation: quizSlideOutDown 0.3s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+
+/* -- Fade in / out -- */
+@keyframes quizFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes quizFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.quiz-fade-in {
+  animation: quizFadeIn 0.3s ease forwards;
+}
+
+.quiz-fade-out {
+  animation: quizFadeOut 0.25s ease forwards;
+}
+
+/* -- Pop-in for accuracy indicator icons -- */
+@keyframes quizPopIn {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.quiz-pop-in {
+  animation: quizPopIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* -- Shake for incorrect answer -- */
+@keyframes quizShakeX {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  50%,
+  90% {
+    transform: translateX(-3px);
+  }
+  30%,
+  70% {
+    transform: translateX(3px);
+  }
+}
+
+.quiz-shake-x {
+  animation: quizShakeX 0.4s ease-in-out;
+}
+
+/* -- Shimmer glow for correct answer text -- */
+@keyframes quizShimmerGreen {
+  0% {
+    text-shadow: 0 0 4px rgba(60, 203, 127, 0);
+  }
+  50% {
+    text-shadow: 0 0 12px rgba(60, 203, 127, 0.5);
+  }
+  100% {
+    text-shadow: 0 0 4px rgba(60, 203, 127, 0);
+  }
+}
+
+.quiz-shimmer-green {
+  animation: quizShimmerGreen 1.2s ease-in-out;
+}
+
+/* -- Pulse glow for timer warning state -- */
+@keyframes quizPulseGlow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.quiz-pulse-glow {
+  animation: quizPulseGlow 1.5s ease-in-out infinite;
+}
+
+/* -- Option highlight transition -- */
+@keyframes quizOptionReveal {
+  0% {
+    border-color: transparent;
+    background-color: transparent;
+  }
+  100% {
+    /* Final values come from inline styles / Tailwind classes */
+  }
+}
+
+.quiz-option-reveal {
+  animation: quizOptionReveal 0.35s ease forwards;
+}
+
+/* -- Streak fire pulse -- */
+@keyframes quizFirePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+.quiz-fire-pulse {
+  animation: quizFirePulse 0.5s ease-in-out;
+}
+
+/* -- Progress bar fill transition -- */
+.quiz-progress-fill {
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* -- Running score counter -- */
+@keyframes quizCountUp {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.quiz-count-up {
+  animation: quizCountUp 0.3s ease forwards;
+}

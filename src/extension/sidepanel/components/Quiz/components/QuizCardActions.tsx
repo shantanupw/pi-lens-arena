@@ -7,6 +7,7 @@ const QuizCardActions = ({
   onResumeClick,
   onReattemptClick,
   onAttemptClick,
+  onShareClick,
 }: QuizCardActionsProps) => {
   if (quizState === "not-started") {
     return (
@@ -62,6 +63,15 @@ const QuizCardActions = ({
         >
           <span className="text-xs font-semibold leading-[18px] text-[#bfbfbf]">
             Reattempt
+          </span>
+        </button>
+        <button
+          onClick={onShareClick}
+          className="flex h-9 flex-1 items-center justify-center rounded-md bg-[#7c58f1]/10 border border-[#7c58f1]/30 px-4 py-2 transition-colors cursor-pointer hover:bg-[#7c58f1]/20"
+        >
+          <span className="mr-1.5 text-xs">🔗</span>
+          <span className="text-xs font-semibold leading-[18px] text-[#7c58f1]">
+            Share
           </span>
         </button>
       </div>

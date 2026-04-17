@@ -226,17 +226,26 @@ const QuestionContent = ({
               (answerState !== AnswerState.UNANSWERED &&
                 currentQuestion.correctAnswerIds.includes(option.id));
 
+            // Determine animation class for answer reveal
+            const isAnswered = answerState !== AnswerState.UNANSWERED;
+            const isCorrectOption = currentQuestion.correctAnswerIds.includes(option.id);
+            const shouldAnimate =
+              isAnswered && (isSelected || isCorrectOption);
+            const animClass = shouldAnimate ? "quiz-option-reveal" : "";
+            const labelAnimClass =
+              isAnswered && isCorrectOption ? "quiz-pop-in" : "";
+
             return (
               <button
                 key={option.id}
                 onClick={() => onOptionSelect(option.id)}
-                disabled={answerState !== AnswerState.UNANSWERED}
+                disabled={isAnswered}
                 className={`flex min-w-0 items-center gap-3 p-3 sm:p-4 rounded-xl border transition-all ${styles.container} ${
-                  answerState !== AnswerState.UNANSWERED ? "cursor-default" : ""
-                }`}
+                  isAnswered ? "cursor-default" : ""
+                } ${animClass}`}
               >
                 <div
-                  className={`flex shrink-0 items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border text-sm font-semibold transition-all ${styles.label}`}
+                  className={`flex shrink-0 items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border text-sm font-semibold transition-all ${styles.label} ${labelAnimClass}`}
                 >
                   {option.label}
                 </div>

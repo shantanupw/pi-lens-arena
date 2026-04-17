@@ -977,6 +977,98 @@ export const getFloatingIconStyles = (): string => {
       color: #111827;
       font-weight: 500;
     }
+
+    /* Quiz CTA Nudge Badge — attention-grabbing label above floating icon */
+    @keyframes quizCTABounceIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-50%) scale(0.5) translateY(8px);
+      }
+      60% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.08) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1) translateY(0);
+      }
+    }
+
+    @keyframes quizCTAPulse {
+      0%, 100% {
+        box-shadow: 0 2px 12px rgba(251, 191, 36, 0.4), 0 0 0 0 rgba(251, 191, 36, 0.3);
+      }
+      50% {
+        box-shadow: 0 2px 16px rgba(251, 191, 36, 0.6), 0 0 0 6px rgba(251, 191, 36, 0);
+      }
+    }
+
+    @keyframes quizCTAShimmer {
+      0% {
+        background-position: -200% center;
+      }
+      100% {
+        background-position: 200% center;
+      }
+    }
+
+    #pi-lens-quiz-cta {
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10001;
+      pointer-events: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #pi-lens-quiz-cta.show {
+      opacity: 1;
+      visibility: visible;
+      animation: quizCTABounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .pi-lens-quiz-cta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px 5px 8px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #f59e0b 100%);
+      background-size: 200% auto;
+      animation: quizCTAShimmer 3s linear infinite, quizCTAPulse 2s ease-in-out infinite;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Reddit Sans", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 16px;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .pi-lens-quiz-cta-emoji {
+      font-size: 14px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2));
+    }
+
+    /* Small arrow/triangle pointing down toward the icon */
+    #pi-lens-quiz-cta::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 5px 5px 0 5px;
+      border-style: solid;
+      border-color: #ef4444 transparent transparent transparent;
+    }
   `;
 };
 

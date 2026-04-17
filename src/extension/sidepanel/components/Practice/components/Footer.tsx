@@ -14,12 +14,50 @@ interface FooterProps {
   isNumeric: boolean;
   hasNumericValue: boolean;
   isSubmittingAnswer?: boolean;
+  correctCount: number;
+  attemptedCount: number;
   onPrevious: () => void;
   onNext: () => void;
   onExit: () => void;
   onSubmit: () => void;
   onShowSolution: () => void;
 }
+
+const CorrectIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+  >
+    <path
+      d="M20 6L9 17L4 12"
+      stroke="#3CCB7F"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const IncorrectIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+  >
+    <path
+      d="M18 6L6 18M6 6L18 18"
+      stroke="#C94A54"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
 const Footer = ({
   answerState,
@@ -29,6 +67,8 @@ const Footer = ({
   isNumeric,
   hasNumericValue,
   isSubmittingAnswer = false,
+  correctCount,
+  attemptedCount,
   onPrevious,
   onNext,
   onExit,
@@ -38,22 +78,42 @@ const Footer = ({
   const showAnsweredState = answerState !== AnswerState.UNANSWERED;
 
   if (showAnsweredState) {
+    const isCorrect = answerState === AnswerState.CORRECT;
+    const accuracyPct =
+      attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+
     return (
       <div
         className={`p-4 ${
-          answerState === AnswerState.CORRECT ? "bg-[#0F2E1F]" : "bg-[#2E1414]"
+          isCorrect ? "bg-[#0F2E1F]" : "bg-[#2E1414]"
         }`}
       >
-        <div className="mb-4">
-          {answerState === AnswerState.CORRECT ? (
-            <span className="text-secondary-green-400 font-semibold text-lg">
-              Correct answer
-            </span>
+        <div className="mb-3">
+          {isCorrect ? (
+            <div className="flex items-center gap-2">
+              <span className="quiz-pop-in">
+                <CorrectIcon />
+              </span>
+              <span className="text-secondary-green-400 font-semibold text-lg quiz-shimmer-green">
+                Correct answer
+              </span>
+            </div>
           ) : (
-            <span className="text-auxillary-red-400 font-semibold text-lg">
-              Incorrect answer
-            </span>
+            <div className={`flex items-center gap-2 quiz-shake-x`}>
+              <span className="quiz-pop-in">
+                <IncorrectIcon />
+              </span>
+              <span className="text-auxillary-red-400 font-semibold text-lg">
+                Incorrect answer
+              </span>
+            </div>
           )}
+          {/* Running accuracy summary */}
+          <div className="mt-1 quiz-count-up">
+            <span className="text-xs text-text-option">
+              {correctCount} of {attemptedCount} correct ({accuracyPct}%)
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-3">

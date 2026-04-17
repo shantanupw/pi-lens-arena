@@ -377,6 +377,44 @@ const QuizPage = (props: QuizPageProps) => {
     setShowConfirmModal(true);
   };
 
+  const handleShareClick = async (
+    quizId: string,
+    totalQuestions: number,
+    correctCount: number,
+  ) => {
+    if (!currentVideoId) return;
+
+    trackGaEvent(GAEventName.PI_LENS_VIDEO_QUIZ_ACTIONS, {
+      action: "share_quiz_click",
+      quizId,
+    });
+
+    const accuracyPct =
+      totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+    const hostUrl = process.env.PUBLIC_HOST_URL || "https://pi-lens.pw.live";
+    const deepLink = `${hostUrl}/redirect?video_id=${currentVideoId}&redirection_type=quiz`;
+
+    const shareText = `I scored ${accuracyPct}% on this quiz! Think you can beat me? 🧠🔥\n\nTake the challenge here: ${deepLink}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Quiz Challenge",
+          text: shareText,
+        });
+      } catch {
+        // Ignored
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        // Could show a small custom toast if desired, ignoring for fallback
+      } catch {
+        // Ignored
+      }
+    }
+  };
+
   const handleNewQuizClick = async () => {
     if (!currentVideoId || availableQuizzes.length === 0) return;
 
@@ -514,6 +552,7 @@ const QuizPage = (props: QuizPageProps) => {
                 onAttemptClick={handleAttemptClick}
                 onResumeClick={handleResumeClick}
                 onReattemptClick={handleReattemptClick}
+                onShareClick={handleShareClick}
               />
 
               {isAddQuizEnabled && canAddMoreQuiz && (

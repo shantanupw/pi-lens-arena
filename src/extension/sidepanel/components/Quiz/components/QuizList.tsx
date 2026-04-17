@@ -21,6 +21,7 @@ const QuizList = ({
   onAttemptClick,
   onResumeClick,
   onReattemptClick,
+  onShareClick,
 }: QuizListProps) => {
   const sortedStatuses = [...quizStatuses].sort(
     (a, b) => a.quizOrder - b.quizOrder,
@@ -51,6 +52,16 @@ const QuizList = ({
             onResumeClick={() => onResumeClick(status.quizId, status.attemptId)}
             onReattemptClick={() =>
               onReattemptClick(status.quizId, status.attemptId)
+            }
+            onShareClick={
+              onShareClick
+                ? () =>
+                    onShareClick(
+                      status.quizId,
+                      status.totalQuestions,
+                      correctCount,
+                    )
+                : undefined
             }
           />
         );
