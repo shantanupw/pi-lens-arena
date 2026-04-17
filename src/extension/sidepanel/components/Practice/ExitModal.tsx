@@ -1,3 +1,5 @@
+import QuizAchievementBadge from "../Quiz/components/QuizAchievementBadge";
+
 type ExitModalVariant = "finish" | "exit";
 
 interface ExitModalProps {
@@ -116,6 +118,16 @@ const ExitModal = ({
             </span>
           </div>
         </div>
+
+        {/* Achievement Badge — only on finish variant */}
+        {isFinishVariant && (
+          <div className="mx-4 mb-4">
+            <QuizAchievementBadge
+              correctCount={correctCount}
+              totalQuestions={totalQuestions}
+            />
+          </div>
+        )}
 
         {/* Challenge a Friend — only on finish variant */}
         {isFinishVariant && (

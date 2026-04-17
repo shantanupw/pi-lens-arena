@@ -1,6 +1,7 @@
 import type { QuizCardProps } from "../types";
 import QuizCardHeader from "./QuizCardHeader";
 import QuizCardActions from "./QuizCardActions";
+import QuizAchievementBadge from "./QuizAchievementBadge";
 
 const QuizCard = ({
   quizState,
@@ -16,7 +17,7 @@ const QuizCard = ({
   onShareClick,
 }: QuizCardProps) => {
   return (
-    <div className="flex flex-col gap-4 overflow-hidden rounded-2xl border border-[#3A3A46] bg-[#1e1e24] p-4">
+    <div className="flex flex-col gap-3 overflow-hidden rounded-2xl border border-[#3A3A46] bg-[#1e1e24] p-4">
       <QuizCardHeader
         totalQuestions={totalQuestions}
         videoTitle={videoTitle}
@@ -25,6 +26,15 @@ const QuizCard = ({
         questionsAttemptedCount={questionsAttemptedCount}
         quizOrder={quizOrder}
       />
+
+      {/* Achievement badge — only on completed state */}
+      {quizState === "completed" && (
+        <QuizAchievementBadge
+          correctCount={correctCount}
+          totalQuestions={totalQuestions}
+        />
+      )}
+
       <QuizCardActions
         quizState={quizState}
         isRefreshing={isRefreshing}

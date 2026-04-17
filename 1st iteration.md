@@ -193,3 +193,24 @@ Added a **persistent, attention-grabbing CTA badge** that appears above the floa
 - **TypeScript:** `tsc --noEmit` — 0 new errors across all changes
 - **No new dependencies**
 - **Backwards compatible** — all new props are optional, badge is session-scoped
+
+
+
+Achievement Badge System — Done ✅
+Badge Tiers (gaming/gambling rank ladder)
+Accuracy	Tier	Emoji	Visual
+95–100%	ACE	💎	Purple→Blue→Green shimmer
+85–94%	MASTER	🏆	Gold gradient
+70–84%	EXPERT	🔥	Orange→Red gradient
+50–69%	SKILLED	⚡	Cyan→Indigo gradient
+25–49%	CHALLENGER	🎯	Green gradient
+0–24%	ROOKIE	🌱	Slate gradient
+Where badges appear
+Quiz Card (QuizCard.tsx) — displayed between the score header and action buttons when a quiz is "completed". Students see their rank every time they revisit the quiz list.
+
+Finish Modal (ExitModal.tsx) — the achievement badge appears immediately after the stats breakdown (correct/incorrect/skipped) and before the "Challenge a Friend" CTA, so there's a clear reward moment at the exact second the quiz ends.
+
+Files changed
+[NEW] QuizAchievementBadge.tsx — self-contained badge component with XP-bar, tier label, emoji medal, animated gradient fill, and glowing border
+[MODIFY] QuizCard.tsx — renders badge when quizState === "completed"
+[MODIFY] ExitModal.tsx — renders badge in the finish variant
